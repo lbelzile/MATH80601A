@@ -557,7 +557,7 @@ knitr::kable(contingency, booktabs = TRUE)
 
 We consider the number of purchased out of the total, treating records as independent Bernoulli observations with a flat (uniform prior).
 
-**Bayes factor**: consider a simple model comparison where the null hypothesis is that the selling format has no impact on the decision to buy or not (no treatment effect). We write $y=\sum_{i=1}^n y_i$ and $y_1 = \sum_{i=1}^n x_iy_i,$ $n_1 = \sum_{i=1}^n x_i$ and $y_0+y_1=y$, $n_0+n_1=n.$ The subscript indicates the groups $0$ (quantity-integrated) and $1$ (quantity-sequential)$.
+**Bayes factor**: consider a simple model comparison where the null hypothesis is that the selling format has no impact on the decision to buy or not (no treatment effect). We write $y=\sum_{i=1}^n y_i$ and $y_1 = \sum_{i=1}^n x_iy_i,$ $n_1 = \sum_{i=1}^n x_i$ and $y_0+y_1=y$, $n_0+n_1=n.$ The subscript indicates the groups $0$ (quantity-integrated) and $1$ (quantity-sequential).
 ```{r}
 #| eval: true
 #| echo: false
