@@ -232,13 +232,12 @@ The Laplace approximation is easily obtained by numerical maximization; the mode
 
 Consider an approximation with $g$ the density of $\mathsf{Gauss}(m, s^2);$ we obtain the parameters by maximizing the ELBO. The entropy term for a Gaussian approximating density is 
 \begin{align*}
--\mathsf{E}_g(\log g) = \frac{1}{2}\log(2\pi \sigma^2) + \frac{1}{2s^2}\mathsf{E}_g\left\{(X-m)^2 \right\} = \frac{1}{2} \left\{1+\log(2\pi s^2)\right\}
+-\mathsf{E}_g(\log g) = \frac{1}{2}\log(2\pi s^2) + \frac{1}{2s^2}\mathsf{E}_g\left\{(X-m)^2 \right\} = \frac{1}{2} \left\{1+\log(2\pi s^2)\right\}
 \end{align*}
 given $\mathsf{E}_g\{(x-m)^2\}=s^2$ by definition of the variance. Ignoring constants terms that do not depend on the parameters of $g,$ optimization of the ELBO amounts to maximization of 
 \begin{align*}
-&\mathrm{argmax}_{m, s^2} \left[-\frac{1}{2} \mathsf{E}_g \left\{ \frac{(X-\mu)^2}{\sigma^2}\right\} + \mathsf{E}_g\left\{\log \Phi(\alpha X)\right\} + \log(s^2) \right] \\
-&\quad =\mathrm{argmax}_{m, s^2} \left[ -\frac{1}{2} \mathsf{E}_g \left\{ \frac{(X-\mu)^2}{\sigma^2}\right\} + \mathsf{E}_g\left\{\log \Phi(\alpha X)\right\} + \log(s^2) \right]
-\\&\quad =\mathrm{argmax}_{m, s^2} \left[ -\frac{s^2 + m^2 -2\mu m}{2\sigma^2} + \log(s^2) + \mathsf{E}_{Z}\left\{\log \Phi(\alpha sX+m)\right\} \right]
+&\mathrm{argmax}_{m, s^2} \left[-\frac{\mathsf{E}_g (X^2)}{2}  + \mathsf{E}_g\left\{\log \Phi(\alpha X)\right\} + \frac{\log(s^2)}{2} \right] \\
+\\&\quad =\mathrm{argmax}_{m, s^2} \left[\frac{\log(s^2) -  s^2 - m^2}{2} +  \mathsf{E}_{Z}\left\{\log \Phi(\alpha (m+sZ)\right\} \right]
 \end{align*}
 where $Z \sim \mathsf{Gauss}(0,1).$ We can approximate the last term by Monte Carlo with a single sample (recycled at every iteration) and use this to find the optimal parameters. The right panel of @fig-convex shows that the resulting approximation aligns with the bulk. It of course fails to capture the asymmetry, since the approximating function is symmetric.
 
