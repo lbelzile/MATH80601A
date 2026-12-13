@@ -405,7 +405,7 @@ g^{\star}_i(\boldsymbol{\theta}_i) \propto \exp \left[ \mathsf{E}_{-i}\left\{\lo
 Y_i &amp;\sim \mathsf{Gauss}(\mu, \tau^{-1}), \qquad i =1, \ldots, n;\\
 \mu &amp;\sim \mathsf{Gauss}\{\mu_0, (\tau\tau_0)^{-1}\} \\
 \tau &amp;\sim \mathsf{gamma}(a_0, b_0).
-\end{align*}\]</span> This is an example where the marginal posteriors are available in closed-form <a href="priors.html#exm-conjugatepriors-normal-precisionmean" class="quarto-xref">Example&nbsp;<span>3.6</span></a>, <span class="math display">\[\begin{align*}
+\end{align*}\]</span> This is an example where the marginal posteriors are available in closed-form (see <a href="priors.html#exm-conjugatepriors-normal-precisionmean" class="quarto-xref">Example&nbsp;<span>3.6</span></a>), <span class="math display">\[\begin{align*}
 \tau \mid \boldsymbol{y} &amp;\sim \mathsf{gamma}\left\{ a_0 + \frac{n}{2}, b_0 + \frac{\sum_{i=1}^n y_i^2 + \tau_0\mu_0^2- (n+\tau_0)^{-1}(n\overline{y}+\tau_0\mu_0)^2}{2}\right\}
 \\ \mu \mid \boldsymbol{y} &amp;\sim \mathsf{Student}\left\{ \frac{n\overline{y}+\tau_0\mu_0}{n+\tau_0}, \frac{2b_0 +(n-1)s^2 + \tau_0n(\overline{y}-\mu_0)^2/(\tau_0+n)}{(n+2a_0)(\tau_0+n)}, 2a_0+n\right\}
 \end{align*}\]</span> so we can compare our approximation with the truth. We assume a factorization of the variational approximation <span class="math inline">\(g_\mu(\mu)g_\tau(\tau);\)</span> the factor for <span class="math inline">\(g_\mu\)</span> is proportional to <span class="math display">\[\begin{align*}
@@ -545,9 +545,14 @@ Figure&nbsp;10.5: Probit regression with CAVI for the Duke and Amir (2023) data.
 </section>
 <section id="newton-smoothing" class="level2" data-number="10.3">
 <h2 data-number="10.3" class="anchored" data-anchor-id="newton-smoothing"><span class="header-section-number">10.3</span> Newton smoothing</h2>
-<p>This section revisits Newton method for calculation of the maximum a posteriori and sheds a new light on the technique by viewing it as a sequence of Gaussian approximations to the target. For simplicity, write the Gaussian distribution in terms of canonical parameters <span class="math display">\[\begin{align*}
-q(\boldsymbol{\theta}) \propto \exp \left( - \frac{1}{2} \boldsymbol{\theta}^\top \mathbf{Q}\boldsymbol{\theta} + \boldsymbol{\theta}^\top \boldsymbol{r}\right)
-\end{align*}\]</span> where <span class="math inline">\(\mathbf{Q}\)</span> is the precision matrix and <span class="math inline">\(\boldsymbol{r}=\mathbf{Q}\boldsymbol{\mu},\)</span> the linear shift.</p>
+<p>This section revisits Newton method for calculation of the maximum a posteriori and sheds a new light on the technique by viewing it as a sequence of Gaussian approximations to the target.</p>
+<!--
+For simplicity, write the Gaussian distribution in terms of canonical parameters
+\begin{align*}
+ q(\boldsymbol{\theta}) \propto \exp \left( - \frac{1}{2} \boldsymbol{\theta}^\top \mathbf{Q}\boldsymbol{\theta} + \boldsymbol{\theta}^\top \boldsymbol{r}\right)
+\end{align*}
+where $\mathbf{Q}$ is the precision matrix and $\boldsymbol{r}=\mathbf{Q}\boldsymbol{\mu},$ the linear shift.
+--->
 <p>Let <span class="math inline">\(p(\boldsymbol{\theta} \mid \boldsymbol{y})=\exp\{-h(\boldsymbol{\theta})\}\)</span> denote the posterior density. Since logarithm is a monotonic transform, we can equivalent minimize <span class="math inline">\(h(\boldsymbol{\theta})\)</span> to find the posterior mode. Denote the gradient and the Hessian by, respectively <span class="math display">\[\begin{align*}
 \nabla_{\boldsymbol{\theta}} h(\boldsymbol{\theta}) &amp;= \partial h/\partial \boldsymbol{\theta}\\
 \mathbf{H}(\boldsymbol{\theta}) &amp;= \partial^2 h/(\partial \boldsymbol{\theta}\partial \boldsymbol{\theta}^\top).
@@ -558,7 +563,7 @@ q_{(i+1)}(\boldsymbol{\theta}) &amp;\propto \exp \left\{ - \frac{1}{2} \boldsymb
 \end{align*}\]</span> where the mean of the approximation is <span class="math display">\[\begin{align*}
 \boldsymbol{\theta}_{(i+1)} = \boldsymbol{\theta}_{(i)} - \mathbf{H}^{-1}(\boldsymbol{\theta}_{(i)}) \nabla_{\boldsymbol{\theta}} h(\boldsymbol{\theta}_{(i)}).
 \end{align*}\]</span> The iterations perform gradient descent, with a correction that adjusts for the curvature locally. This scheme works provided that <span class="math inline">\(\mathbf{H}(\boldsymbol{\theta}_{(i)})\)</span> is positive definite (all of it’s eigenvalues are positive); this may fail for non-convex targets, in which case we could perturb the scheme by adding a ridge-penalty (large diagonal matrix of positive terms) to ensure convergence until we reach a neighborhood of the mode. The new mean vector <span class="math inline">\(\boldsymbol{\theta}_{(i+1)}\)</span> corresponds to a Newton update, and at the same time we have defined a sequence of Gaussian updating approximations. The fixed point to which the algorithm converges is the Laplace approximation.</p>
-<p>Suppose for simplicity that the domain <span class="math inline">\(\boldsymbol{\Theta}=\mathbb{R}^p\)</span>, so that no prior transformation is necessary. For location-scale family, we have seen in the section on ADVI that the variational Bayes with a Gaussian approximation on the target <span class="math inline">\(\boldsymbol{\theta} = \boldsymbol{\mu} + \mathbf{L}\boldsymbol{Z}\)</span> with <span class="math inline">\(\mathbf{LL}^\top=\boldsymbol{\Sigma}\)</span> and <span class="math inline">\(\boldsymbol{Z} \sim \mathsf{Gauss}_p(\boldsymbol{0}_p, \mathbf{I}_p)\)</span> that the gradient satisfies <span class="math display">\[\begin{align*}
+<p>Suppose for simplicity that the domain of the parameters is <span class="math inline">\(\boldsymbol{\Theta}=\mathbb{R}^p\)</span>. For location-scale family, the variational Bayes with a Gaussian approximation on the target <span class="math inline">\(\boldsymbol{\theta} = \boldsymbol{\mu} + \mathbf{L}\boldsymbol{Z}\)</span> with <span class="math inline">\(\mathbf{LL}^\top=\boldsymbol{\Sigma}\)</span> and <span class="math inline">\(\boldsymbol{Z} \sim \mathsf{Gauss}_p(\boldsymbol{0}_p, \mathbf{I}_p)\)</span> is obtained by taking gradients with respect to the Cholesky root and the mean vector and setting it to zero. These derivatives are <span class="math display">\[\begin{align*}
 \nabla_{\boldsymbol{\mu}}\mathsf{ELBO}(q)&amp;= -\mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}h(\boldsymbol{\theta})\} \\
 \nabla_{\mathbf{L}}\mathsf{ELBO}(q)&amp;= -\mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}h(\boldsymbol{\theta})\boldsymbol{Z}^\top\} + \mathbf{L}^{-\top}
 \end{align*}\]</span> If we apply integration by parts (Stein’s lemma, see <a href="#prp-stein-lemma" class="quarto-xref">Proposition&nbsp;<span>10.2</span></a>) using the fact that the integral is with respect to a standard Gaussian density <span class="math inline">\(\phi_p(\boldsymbol{z}),\)</span> we can rewrite the second term as <span class="math display">\[\begin{align*}
