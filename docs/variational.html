@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.9.36">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -12,13 +12,10 @@
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
+code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: 1.5em;}
-div.column{flex: auto;}
-@media screen {
-div.columns{gap: min(4vw, 1.5em);}
-div.column{overflow-x: auto;}
-}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -98,10 +95,10 @@ div.csl-indent {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-f5bb30440c8507ab191d5c5288848acf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-59dbc398b4a3746ce649f4e501c3be8e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -131,7 +128,7 @@ div.csl-indent {
 }</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
 
 <script type="text/javascript">
 const typesetMath = (el) => {
@@ -408,7 +405,7 @@ g^{\star}_i(\boldsymbol{\theta}_i) \propto \exp \left[ \mathsf{E}_{-i}\left\{\lo
 Y_i &amp;\sim \mathsf{Gauss}(\mu, \tau^{-1}), \qquad i =1, \ldots, n;\\
 \mu &amp;\sim \mathsf{Gauss}\{\mu_0, (\tau\tau_0)^{-1}\} \\
 \tau &amp;\sim \mathsf{gamma}(a_0, b_0).
-\end{align*}\]</span> This is an example where the marginal posteriors are available in closed-form <span class="quarto-unresolved-ref">?exm-conjugatepriors-normal-precisionmean</span>, <span class="math display">\[\begin{align*}
+\end{align*}\]</span> This is an example where the marginal posteriors are available in closed-form <a href="priors.html#exm-conjugatepriors-normal-precisionmean" class="quarto-xref">Example&nbsp;<span>3.6</span></a>, <span class="math display">\[\begin{align*}
 \tau \mid \boldsymbol{y} &amp;\sim \mathsf{gamma}\left\{ a_0 + \frac{n}{2}, b_0 + \frac{\sum_{i=1}^n y_i^2 + \tau_0\mu_0^2- (n+\tau_0)^{-1}(n\overline{y}+\tau_0\mu_0)^2}{2}\right\}
 \\ \mu \mid \boldsymbol{y} &amp;\sim \mathsf{Student}\left\{ \frac{n\overline{y}+\tau_0\mu_0}{n+\tau_0}, \frac{2b_0 +(n-1)s^2 + \tau_0n(\overline{y}-\mu_0)^2/(\tau_0+n)}{(n+2a_0)(\tau_0+n)}, 2a_0+n\right\}
 \end{align*}\]</span> so we can compare our approximation with the truth. We assume a factorization of the variational approximation <span class="math inline">\(g_\mu(\mu)g_\tau(\tau);\)</span> the factor for <span class="math inline">\(g_\mu\)</span> is proportional to <span class="math display">\[\begin{align*}
@@ -551,7 +548,10 @@ Figure&nbsp;10.5: Probit regression with CAVI for the Duke and Amir (2023) data.
 <p>This section revisits Newton method for calculation of the maximum a posteriori and sheds a new light on the technique by viewing it as a sequence of Gaussian approximations to the target. For simplicity, write the Gaussian distribution in terms of canonical parameters <span class="math display">\[\begin{align*}
 q(\boldsymbol{\theta}) \propto \exp \left( - \frac{1}{2} \boldsymbol{\theta}^\top \mathbf{Q}\boldsymbol{\theta} + \boldsymbol{\theta}^\top \boldsymbol{r}\right)
 \end{align*}\]</span> where <span class="math inline">\(\mathbf{Q}\)</span> is the precision matrix and <span class="math inline">\(\boldsymbol{r}=\mathbf{Q}\boldsymbol{\mu},\)</span> the linear shift.</p>
-<p>Let <span class="math inline">\(p(\boldsymbol{\theta} \mid \boldsymbol{y})=\exp\{-h(\boldsymbol{\theta})\}\)</span> denote the posterior density. Since logarithm is a monotonic transform, we can equivalent minimize <span class="math inline">\(h(\boldsymbol{\theta})\)</span> to find the posterior mode. Denote the gradient and the Hessian by, respectively _{} h() &amp;= h/\ () &amp;= ^2 h/(^). \end{align*} Starting from an initial value <span class="math inline">\(\boldsymbol{\theta}_{(0)},\)</span> we consider at step <span class="math inline">\(i\)</span>, a second order Taylor series expansion of <span class="math inline">\(h(\boldsymbol{\theta})\)</span> around <span class="math inline">\(\boldsymbol{\theta}_{(i)},\)</span> which gives <span class="math display">\[\begin{align*}
+<p>Let <span class="math inline">\(p(\boldsymbol{\theta} \mid \boldsymbol{y})=\exp\{-h(\boldsymbol{\theta})\}\)</span> denote the posterior density. Since logarithm is a monotonic transform, we can equivalent minimize <span class="math inline">\(h(\boldsymbol{\theta})\)</span> to find the posterior mode. Denote the gradient and the Hessian by, respectively <span class="math display">\[\begin{align*}
+\nabla_{\boldsymbol{\theta}} h(\boldsymbol{\theta}) &amp;= \partial h/\partial \boldsymbol{\theta}\\
+\mathbf{H}(\boldsymbol{\theta}) &amp;= \partial^2 h/(\partial \boldsymbol{\theta}\partial \boldsymbol{\theta}^\top).
+\end{align*}\]</span> Starting from an initial value <span class="math inline">\(\boldsymbol{\theta}_{(0)},\)</span> we consider at step <span class="math inline">\(i\)</span>, a second order Taylor series expansion of <span class="math inline">\(h(\boldsymbol{\theta})\)</span> around <span class="math inline">\(\boldsymbol{\theta}_{(i)},\)</span> which gives <span class="math display">\[\begin{align*}
 h(\boldsymbol{\theta}) \approx h(\boldsymbol{\theta}_{(i)}) + \nabla_{\boldsymbol{\theta}} h(\boldsymbol{\theta}_{(i)})(\boldsymbol{\theta}-\boldsymbol{\theta}_{(i)}) +\frac{1}{2} (\boldsymbol{\theta}-\boldsymbol{\theta}_{(i)})^\top\mathbf{H}(\boldsymbol{\theta}_{(i)})(\boldsymbol{\theta}-\boldsymbol{\theta}_{(i)})
 \end{align*}\]</span> The term <span class="math inline">\(h(\boldsymbol{\theta}_{(i)})\)</span> is constant, so if we plug-in this inside the exponential, we obtain <span class="math display">\[\begin{align*}
 q_{(i+1)}(\boldsymbol{\theta}) &amp;\propto \exp \left\{ - \frac{1}{2} \boldsymbol{\theta}^\top\mathbf{H}(\boldsymbol{\theta}_{(i)}) \boldsymbol{\theta} + \boldsymbol{\theta}_{(i+1)}^\top\mathbf{H}(\boldsymbol{\theta}_{(i)})\boldsymbol{\theta}\right\}

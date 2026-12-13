@@ -333,18 +333,18 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
-\theoremstyle{definition}
-\newtheorem{exercise}{Exercise}[chapter]
 \theoremstyle{plain}
-\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{corollary}{Corollary}[chapter]
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}[chapter]
 \theoremstyle{definition}
-\newtheorem{definition}{Definition}[chapter]
-\theoremstyle{plain}
-\newtheorem{corollary}{Corollary}[chapter]
-\theoremstyle{definition}
 \newtheorem{example}{Example}[chapter]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[chapter]
+\theoremstyle{definition}
+\newtheorem{exercise}{Exercise}[chapter]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -397,7 +397,7 @@ details.
 These notes are licensed under a
 \href{http://creativecommons.org/licenses/by-nc-sa/4.0/}{Creative
 Commons Attribution-NonCommercial-ShareAlike 4.0 International License}
-and were last compiled on Thursday, December 03 2026.
+and were last compiled on Sunday, December 13 2026.
 
 The objective of the course is to provide a hands on introduction to
 Bayesian data analysis. The course will cover the formulation,
@@ -2220,7 +2220,7 @@ hypothesis is that the selling format has no impact on the decision to
 buy or not (no treatment effect). We write \(y=\sum_{i=1}^n y_i\) and
 \(y_1 = \sum_{i=1}^n x_iy_i,\) \(n_1 = \sum_{i=1}^n x_i\) and
 \(y_0+y_1=y\), \(n_0+n_1=n.\) The subscript indicates the groups \(0\)
-(quantity-integrated) and \(1\) (quantity-sequential)\$.
+(quantity-integrated) and \(1\) (quantity-sequential).
 
 With a uniform prior, the unnormalized posterior for the null model is
 \[\mathcal{L}_0(\theta) = \theta^y(1-\theta)^{n-y}\] and that of the
@@ -3139,6 +3139,39 @@ precision is an average of that of the prior and data, but assigns more
 weight to the latter, which increases linearly with the sample size
 \(n.\) Likewise, the posterior mean is a weighted average of prior and
 sample mean, with weights proportional to the relative precision.
+
+\end{example}
+
+\begin{example}[Conjugate prior for Gaussian mean and unknown
+precision]\protect\hypertarget{exm-conjugatepriors-normal-precisionmean}{}\label{exm-conjugatepriors-normal-precisionmean}
+
+Consider the following Gaussian hierarchical model with hierarchical
+prior \begin{align*}
+Y_i &\stackrel{\text{iid}}{\sim}\mathsf{Gauss}(\mu, \tau^{-1}), \qquad i=1, \ldots, n;\\
+\mu \mid \tau &\sim \mathsf{Gauss}\{\mu_0, (\tau_0\tau)^{-1}\}\\
+\tau & \sim \mathsf{gamma}(a_0, b_0)
+\end{align*} where \(\mu_0, \tau_0, a_0, b_0\) are fixed
+hyperparameters. Write the log posterior as \begin{align*}
+p(\mu, \tau \mid \boldsymbol{y}) &\stackrel{\mu, \tau}{\propto}\sum_{i=1}^n \log p(y_i \mid \mu, \tau)  + \log p(\mu \mid \tau) + \log p(\tau)
+\\& \stackrel{\mu, \tau}{\propto}  \frac{n}{2}\log(\tau)  - \tau \frac{\sum_{i=1}^n y_i^2 - 2\mu \sum_{i=1}^n y_i + n\mu^2}{2}\\& \qquad +\frac{1}{2} \log (\tau) - \tau \frac{\tau_0(\mu^2 - 2\mu\mu_0+\mu_0^2)}{2} \\&\qquad + (a_0-1)\log(\tau) - b_0\tau.
+\end{align*} Let us focus on \(p(\mu \mid \boldsymbol{y}, \tau),\) where
+\begin{align*}
+p(\mu \mid \tau, \boldsymbol{y}) &\stackrel{\mu}{\propto} -\frac{\tau(n+ \tau_0)}{2} \left\{\mu^2 - 2\mu \frac{n\overline{y}+\tau_0\mu_0)}{(n+ \tau_0)} \right\}
+\end{align*} so is
+\(\mu \mid \tau, \boldsymbol{y} \sim \mathsf{Gauss}(m, Q^{-1})\), whose
+precision is \(Q=\tau (n+\tau_0)\) and whose mean is a weighted average
+of the sample mean and the prior mean,
+\(m=(n\overline{y}+\tau_0\mu_0)/(n+ \tau_0).\) We can rewrite the log
+posterior by adding and subtracting \(Qm^2/2\) to complete the square
+\begin{align*}
+p(\mu, \tau \mid \boldsymbol{y}) &\stackrel{\mu, \tau}{\propto}
+\\& \stackrel{\mu, \tau}{\propto} \frac{1}{2} \log (\tau) - \frac{Q(\mu-m)^2}{2} \\& \qquad +  (n/2+a_0-1)\log(\tau) -\tau\left\{b_0 + \frac{\sum_{i=1}^n y_i^2 + \tau_0\mu_0^2 - (n\overline{y}+\tau_0\mu_0)^2/(n+ \tau_0)}{2}\right\}.
+\end{align*} This shows that the marginal
+\(p(\tau \mid \boldsymbol{y} \sim \mathsf{gamma}(a_\tau, b_\tau)\),
+where \(a_\tau=n/2+a_0-1\) and
+\[b_\tau=b_0 + \frac{\sum_{i=1}^n y_i^2 + \tau_0\mu_0^2 - (n\overline{y}+\tau_0\mu_0)^2/(n+ \tau_0)}{2}.\]
+The Gaussian-gamma prior is therefore conjugate for a Gaussian
+likelihood with unknown mean and precision parameter \((\mu, \tau)\).
 
 \end{example}
 
@@ -5578,7 +5611,7 @@ posterior of the partial update, equals the proposal distribution, so
 R &= \frac{p(\boldsymbol{\theta}_t^{\star} \mid \boldsymbol{y})}{p(\boldsymbol{\theta}_{t-1}\mid \boldsymbol{y})}\frac{p(\boldsymbol{\theta}_{t-1}^{[j]} \mid \boldsymbol{\theta}^{-[j]\star}, \boldsymbol{y})}{p(\boldsymbol{\theta}_t^{[j]\star} \mid \boldsymbol{\theta}^{-[j]\star}, \boldsymbol{y})}
 \\
 &=
-\frac{p(\boldsymbol{\theta}_t^{[j]\star} \mid \boldsymbol{\theta}^{-[j]\star}, \boldsymbol{y})p(\boldsymbol{\theta}^{-[j]\star} \mid \boldsymbol{y})}{p(\boldsymbol{\theta}_{t-1}^{[j]} \mid \boldsymbol{\theta}^{-[j]\star}, \boldsymbol{y})p(\mid \boldsymbol{\theta}^{-[j]\star} \mid  \boldsymbol{y})}\frac{p(\boldsymbol{\theta}_{t-1}^{[j]} \mid \boldsymbol{\theta}^{-[j]\star}, \boldsymbol{y})}{p(\boldsymbol{\theta}_t^{[j]\star} \mid \boldsymbol{\theta}^{-[j]\star}, \boldsymbol{y})} =1.
+\frac{p(\boldsymbol{\theta}_t^{[j]\star} \mid \boldsymbol{\theta}^{-[j]\star}, \boldsymbol{y})p(\boldsymbol{\theta}^{-[j]\star} \mid \boldsymbol{y})}{p(\boldsymbol{\theta}_{t-1}^{[j]} \mid \boldsymbol{\theta}^{-[j]\star}, \boldsymbol{y})p(\boldsymbol{\theta}^{-[j]\star} \mid  \boldsymbol{y})}\frac{p(\boldsymbol{\theta}_{t-1}^{[j]} \mid \boldsymbol{\theta}^{-[j]\star}, \boldsymbol{y})}{p(\boldsymbol{\theta}_t^{[j]\star} \mid \boldsymbol{\theta}^{-[j]\star}, \boldsymbol{y})} =1.
 \end{align*} Regardless of the order (systematic scan or random scan),
 the procedure remains valid. The Gibbs sampling is thus an automatic
 algorithm: we only need to derive the conditional posterior
@@ -7135,8 +7168,8 @@ The conjugate prior for the Gaussian regression model for the mean and
 precision parameters \(\boldsymbol{\beta}\) and \(\omega,\)
 respectively, is a Gaussian-gamma and is defined hierarchically as
 \begin{align*}
-\boldsymbol{Y}_i &\sim \mathsf{Gauss}(\mathbf{x}_i\boldsymbol{\beta}, \omega^{-1}) \\
-\boldsymbol{\beta} \mid \omega &\sim \mathsf{Gauss}\left\{\boldsymbol{\mu}_0, (\omega\boldsymbol{\Omega}_0)^{-1}\right\} \\
+Y_i &\sim \mathsf{Gauss}(\mathbf{x}_i\boldsymbol{\beta}, \omega^{-1}) \\
+\boldsymbol{\beta} \mid \omega &\sim \mathsf{Gauss}_p\left\{\boldsymbol{\mu}_0, (\omega\boldsymbol{\Omega}_0)^{-1}\right\} \\
 \omega &\sim \mathsf{gamma}(\nu_0/2,\tau_0/2).
 \end{align*} Using properties of the Gaussian distribution, the sampling
 distribution of the ordinary least squares estimator is
@@ -8701,8 +8734,9 @@ Y_i &\sim \mathsf{Gauss}(\mu, \tau^{-1}), \qquad i =1, \ldots, n;\\
 \mu &\sim \mathsf{Gauss}\{\mu_0, (\tau\tau_0)^{-1}\} \\
 \tau &\sim \mathsf{gamma}(a_0, b_0).
 \end{align*} This is an example where the marginal posteriors are
-available in closed-form, \begin{align*}
-\tau \mid \boldsymbol{y} &\sim \mathsf{gamma}\left\{ a_0 + \frac{n-1}{2}, b_0 + \frac{\sum_{i=1}^n y_i^2 + (n+\tau_0)^{-1}(n\overline{y}+\tau_0)^2}{2}\right\} 
+available in closed-form
+Example~\ref{exm-conjugatepriors-normal-precisionmean}, \begin{align*}
+\tau \mid \boldsymbol{y} &\sim \mathsf{gamma}\left\{ a_0 + \frac{n}{2}, b_0 + \frac{\sum_{i=1}^n y_i^2 + \tau_0\mu_0^2- (n+\tau_0)^{-1}(n\overline{y}+\tau_0\mu_0)^2}{2}\right\} 
 \\ \mu \mid \boldsymbol{y} &\sim \mathsf{Student}\left\{ \frac{n\overline{y}+\tau_0\mu_0}{n+\tau_0}, \frac{2b_0 +(n-1)s^2 + \tau_0n(\overline{y}-\mu_0)^2/(\tau_0+n)}{(n+2a_0)(\tau_0+n)}, 2a_0+n\right\}
 \end{align*} so we can compare our approximation with the truth. We
 assume a factorization of the variational approximation
@@ -8738,7 +8772,8 @@ Derivation of the ELBO, even in this toy setting, is tedious.
 \end{align*} The expected value of \(\mathsf{E}_{\tau}(\tau) = a_n/b_n\)
 and the mean and variance of the Gaussian are given by it's parameters.
 The terms involving
-\(\mathsf{E}_{\tau}(\log \tau) = \psi(a_n)-\log b_n\) cancel out.
+\(\mathsf{E}_{\tau}(\log \tau) = \psi_0(a_n)-\log b_n,\) where
+\(\psi_0\) is the digamma function, cancel out.
 
 Figure~\ref{fig-approx-cavi-gauss} shows the contour plots of the true
 posterior (since the prior is conjugate) and the coordinate-ascent
@@ -8927,6 +8962,89 @@ high-dimensional settings where Markov chain Monte Carlo algorithms are
 not viable. This is the case for regression models with the discrete
 spike-and-slab of Definition~\ref{def-spike-slab}, models for image
 processing or topic modelling using latent Dirichlet allocations.
+
+\section{Newton smoothing}\label{newton-smoothing}
+
+This section revisits Newton method for calculation of the maximum a
+posteriori and sheds a new light on the technique by viewing it as a
+sequence of Gaussian approximations to the target. For simplicity, write
+the Gaussian distribution in terms of canonical parameters
+\begin{align*}
+ q(\boldsymbol{\theta}) \propto \exp \left( - \frac{1}{2} \boldsymbol{\theta}^\top \mathbf{Q}\boldsymbol{\theta} + \boldsymbol{\theta}^\top \boldsymbol{r}\right)
+\end{align*} where \(\mathbf{Q}\) is the precision matrix and
+\(\boldsymbol{r}=\mathbf{Q}\boldsymbol{\mu},\) the linear shift.
+
+Let
+\(p(\boldsymbol{\theta} \mid \boldsymbol{y})=\exp\{-h(\boldsymbol{\theta})\}\)
+denote the posterior density. Since logarithm is a monotonic transform,
+we can equivalent minimize \(h(\boldsymbol{\theta})\) to find the
+posterior mode. Denote the gradient and the Hessian by, respectively
+\begin{align*}
+\nabla_{\boldsymbol{\theta}} h(\boldsymbol{\theta}) &= \partial h/\partial \boldsymbol{\theta}\\
+\mathbf{H}(\boldsymbol{\theta}) &= \partial^2 h/(\partial \boldsymbol{\theta}\partial \boldsymbol{\theta}^\top).
+\end{align*} Starting from an initial value
+\(\boldsymbol{\theta}_{(0)},\) we consider at step \(i\), a second order
+Taylor series expansion of \(h(\boldsymbol{\theta})\) around
+\(\boldsymbol{\theta}_{(i)},\) which gives \begin{align*}
+h(\boldsymbol{\theta}) \approx h(\boldsymbol{\theta}_{(i)}) + \nabla_{\boldsymbol{\theta}} h(\boldsymbol{\theta}_{(i)})(\boldsymbol{\theta}-\boldsymbol{\theta}_{(i)}) +\frac{1}{2} (\boldsymbol{\theta}-\boldsymbol{\theta}_{(i)})^\top\mathbf{H}(\boldsymbol{\theta}_{(i)})(\boldsymbol{\theta}-\boldsymbol{\theta}_{(i)})
+\end{align*} The term \(h(\boldsymbol{\theta}_{(i)})\) is constant, so
+if we plug-in this inside the exponential, we obtain \begin{align*}
+ q_{(i+1)}(\boldsymbol{\theta}) &\propto \exp \left\{ - \frac{1}{2} \boldsymbol{\theta}^\top\mathbf{H}(\boldsymbol{\theta}_{(i)}) \boldsymbol{\theta} + \boldsymbol{\theta}_{(i+1)}^\top\mathbf{H}(\boldsymbol{\theta}_{(i)})\boldsymbol{\theta}\right\}
+ \end{align*} where the mean of the approximation is \begin{align*}
+ \boldsymbol{\theta}_{(i+1)} = \boldsymbol{\theta}_{(i)} - \mathbf{H}^{-1}(\boldsymbol{\theta}_{(i)}) \nabla_{\boldsymbol{\theta}} h(\boldsymbol{\theta}_{(i)}).
+\end{align*} The iterations perform gradient descent, with a correction
+that adjusts for the curvature locally. This scheme works provided that
+\(\mathbf{H}(\boldsymbol{\theta}_{(i)})\) is positive definite (all of
+it's eigenvalues are positive); this may fail for non-convex targets, in
+which case we could perturb the scheme by adding a ridge-penalty (large
+diagonal matrix of positive terms) to ensure convergence until we reach
+a neighborhood of the mode. The new mean vector
+\(\boldsymbol{\theta}_{(i+1)}\) corresponds to a Newton update, and at
+the same time we have defined a sequence of Gaussian updating
+approximations. The fixed point to which the algorithm converges is the
+Laplace approximation.
+
+Suppose for simplicity that the domain
+\(\boldsymbol{\Theta}=\mathbb{R}^p\), so that no prior transformation is
+necessary. For location-scale family, we have seen in the section on
+ADVI that the variational Bayes with a Gaussian approximation on the
+target
+\(\boldsymbol{\theta} = \boldsymbol{\mu} + \mathbf{L}\boldsymbol{Z}\)
+with \(\mathbf{LL}^\top=\boldsymbol{\Sigma}\) and
+\(\boldsymbol{Z} \sim \mathsf{Gauss}_p(\boldsymbol{0}_p, \mathbf{I}_p)\)
+that the gradient satisfies \begin{align*}
+ \nabla_{\boldsymbol{\mu}}\mathsf{ELBO}(q)&= -\mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}h(\boldsymbol{\theta})\} \\
+ \nabla_{\mathbf{L}}\mathsf{ELBO}(q)&= -\mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}h(\boldsymbol{\theta})\boldsymbol{Z}^\top\} + \mathbf{L}^{-\top}
+\end{align*} If we apply integration by parts (Stein's lemma, see
+Proposition~\ref{prp-stein-lemma}) using the fact that the integral is
+with respect to a standard Gaussian density \(\phi_p(\boldsymbol{z}),\)
+we can rewrite the second term as \begin{align*}
+  \nabla_{\mathbf{L}}\mathsf{ELBO}(q)&= -\mathsf{E}_{\boldsymbol{Z}}\left\{ \frac{\partial^2 h(\boldsymbol{\theta})}{\partial \boldsymbol{\theta} \partial \boldsymbol{\theta}^\top}\right\}\mathbf{L} + \mathbf{L}^{-\top}.
+\end{align*} At a critical point, both of these derivatives must be
+zero, whence \begin{align*}
+ \mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}h(\boldsymbol{\theta})\} &= \boldsymbol{0}_p. \\
+ \mathsf{E}_{\boldsymbol{Z}}\left\{ \frac{\partial^2 h(\boldsymbol{\theta})}{\partial \boldsymbol{\theta} \partial \boldsymbol{\theta}^\top}\right\} &= \boldsymbol{\Sigma}^{-1}.
+\end{align*} Compared to the Laplace approximation, the variational
+Gaussian approximation returns a vector \(\boldsymbol{\mu}\) around
+which the expected value of the gradient is zero and similarly
+\(\boldsymbol{\Sigma}\) for which the expected value of the curvature
+(Hessian) is equal to the precision. The averaging step is what
+distinguishes the Laplace and variational approximations.
+
+\begin{proposition}[Stein's
+lemma]\protect\hypertarget{prp-stein-lemma}{}\label{prp-stein-lemma}
+
+Consider \(f: \mathbb{R}^d \to \mathbb{R}\) a differentiable function
+and integration with respect to
+\(\boldsymbol{X} \sim \mathsf{Gauss}_d(\boldsymbol{\mu}, \boldsymbol{\Sigma})\)
+such that the gradient is absolutely integrable,
+\(\mathsf{E}_{\boldsymbol{X}}\{|\nabla_i f(\boldsymbol{X})|\} < \infty\)
+for \(i=1, \ldots, d.\) Then (\citeproc{ref-Liu:1994}{Liu 1994}),
+\begin{align*}
+\mathsf{E}_{\boldsymbol{X}}\left\{f(\boldsymbol{X})(\boldsymbol{X}-\boldsymbol{\mu})^\top\right\} = \boldsymbol{\Sigma}\mathsf{E}_{\boldsymbol{X}}\left\{\nabla f(\boldsymbol{X})\right\}
+\end{align*} The proof follows from integration by parts.
+
+\end{proposition}
 
 \section{Skew-approximations}\label{skew-approximations}
 
@@ -9179,23 +9297,8 @@ as \begin{align*}
  \\& = \mathsf{symm}\left( \mathsf{E}_{\boldsymbol{Z}}\left[\frac{\partial \log p\{\boldsymbol{y}, \boldsymbol{\theta}=\boldsymbol{\mu} + \exp(\mathbf{M})\boldsymbol{Z}\}}{\partial \boldsymbol{\theta}\partial \boldsymbol{\theta}^\top}\exp(2\mathbf{M})\right]\right) + \mathbf{I}_p.
 \end{align*} The first expression typically leads to a more noisy
 gradient estimator, but the second requires derivation of the Hessian
-matrix. The equivalence follows from Stein's lemma, which can be proved
-by integration by part.
-
-\begin{proposition}[Stein's
-lemma]\protect\hypertarget{prp-stein-lemma}{}\label{prp-stein-lemma}
-
-Consider \(h: \mathbb{R}^d \to \mathbb{R}\) a differentiable function
-and integration with respect to
-\(\boldsymbol{X} \sim \mathsf{Gauss}_d(\boldsymbol{\mu}, \boldsymbol{\Sigma})\)
-such that the gradient is absolutely integrable,
-\(\mathsf{E}_{\boldsymbol{X}}\{|\nabla_i h(\boldsymbol{X})|\} < \infty\)
-for \(i=1, \ldots, d.\) Then (\citeproc{ref-Liu:1994}{Liu 1994}),
-\begin{align*}
-\mathsf{E}_{\boldsymbol{X}}\left\{h(\boldsymbol{X})(\boldsymbol{X}-\boldsymbol{\mu})\right\} = \boldsymbol{\Sigma}\mathsf{E}_{\boldsymbol{X}}\left\{\nabla h(\boldsymbol{X})\right\}
-\end{align*}
-
-\end{proposition}
+matrix. The equivalence follows from Stein's lemma
+Proposition~\ref{prp-stein-lemma}.
 
 We can replace expectations by Monte Carlo estimation and apply
 stochastic gradient descent: for example, an estimator of the ELBO for
@@ -9235,287 +9338,6 @@ The ADVI algorithm is implemented in Carpenter et al.
 (\citeproc{ref-Stan:2017}{2017}); see
 \href{https://mc-stan.org/docs/reference-manual/variational.html}{the
 manual} for more details.
-
-\bookmarksetup{startatroot}
-
-\chapter{Expectation propagation}\label{expectation-propagation}
-
-\section{Newton smoothing}\label{newton-smoothing}
-
-This section revisits Newton method for calculation of the maximum a
-posteriori and sheds a new light on the technique by viewing it as a
-sequence of Gaussian approximations to the target. For simplicity, write
-the Gaussian distribution in terms of canonical parameters
-\begin{align*}
- q(\boldsymbol{\theta}) \propto \exp \left( - \frac{1}{2} \boldsymbol{\theta}^\top \mathbf{Q}\boldsymbol{\theta} + \boldsymbol{\theta}^\top \boldsymbol{r}\right)
-\end{align*} where \(\mathbf{Q}\) is the precision matrix and
-\(\boldsymbol{r}=\mathbf{Q}\boldsymbol{\mu},\) the linear shift.
-
-Let
-\(p(\boldsymbol{\theta} \mid \boldsymbol{y})=\exp\{-\psi(\boldsymbol{\theta})\}\)
-denote the posterior density. Since logarithm is a monotonic transform,
-we can equivalent minimize \(\psi(\boldsymbol{\theta})\) to find the
-posterior mode. Denote the gradient
-\(\nabla_{\boldsymbol{\theta}} \psi(\boldsymbol{\theta}) = \partial \psi/\partial \boldsymbol{\theta}\)
-and the Hessian matrix
-\(\mathbf{H}(\boldsymbol{\theta}) = \partial^2 \psi/(\partial \boldsymbol{\theta}\partial \boldsymbol{\theta}^\top).\)
-Starting from an initial value \(\boldsymbol{\theta}_{(0)},\) we
-consider at step \(i\), a second order Taylor series expansion of
-\(\psi(\boldsymbol{\theta})\) around \(\boldsymbol{\theta}_{(i)},\)
-which gives \begin{align*}
- \psi(\boldsymbol{\theta}) \approx \psi(\boldsymbol{\theta}_{(i)}) + \nabla_{\boldsymbol{\theta}} \psi(\boldsymbol{\theta}_{(i)})(\boldsymbol{\theta}-\boldsymbol{\theta}_{(i)}) + (\boldsymbol{\theta}-\boldsymbol{\theta}_{(i)})^\top\mathbf{H}(\boldsymbol{\theta}_{(i)})(\boldsymbol{\theta}-\boldsymbol{\theta}_{(i)})
-\end{align*} The term \(\psi(\boldsymbol{\theta}_{(i)})\) is constant,
-so if we plug-in this inside the exponential, we obtain \begin{align*}
- q_{(i+1)}(\boldsymbol{\theta}) &\propto \exp \left\{ - \frac{1}{2} \boldsymbol{\theta}^\top\mathbf{H}(\boldsymbol{\theta}_{(i)}) \boldsymbol{\theta} + \boldsymbol{\theta}_{(i+1)}^\top\mathbf{H}(\boldsymbol{\theta}_{(i)})\boldsymbol{\theta}\right\}
- \end{align*} where the mean of the approximation is \begin{align*}
- \boldsymbol{\theta}_{(i+1)} = \boldsymbol{\theta}_{(i)} - \mathbf{H}^{-1}(\boldsymbol{\theta}_{(i)}) \nabla_{\boldsymbol{\theta}} \psi(\boldsymbol{\theta}_{(i)}).
-\end{align*} The iterations perform gradient descent, with a correction
-that adjusts for the curvature locally. This scheme works provided that
-\(\mathbf{H}(\boldsymbol{\theta}_{(i)})\) is positive definite (all of
-it's eigenvalues are positive); this may fail for non-convex targets, in
-which case we could perturb the scheme by adding a ridge-penalty (large
-diagonal matrix of positive terms) to ensure convergence until we reach
-a neighborhood of the mode. The new mean vector
-\(\boldsymbol{\theta}_{(i+1)}\) corresponds to a Newton update, and at
-the same time we have defined a sequence of Gaussian updating
-approximations. The fixed point to which the algorithm converges is the
-Laplace approximation.
-
-Suppose for simplicity that the domain
-\(\boldsymbol{\Theta}=\mathbb{R}^p\), so that no prior transformation is
-necessary. For location-scale family, we have seen in the section on
-ADVI that the variational Bayes with a Gaussian approximation on the
-target
-\(\boldsymbol{\theta} = \boldsymbol{\mu} + \mathbf{L}\boldsymbol{Z}\)
-with \(\mathbf{LL}^\top=\boldsymbol{\Sigma}\) and
-\(\boldsymbol{Z} \sim \mathsf{Gauss}_p(\boldsymbol{0}_p, \mathbf{I}_p)\)
-that the gradient satisfies \begin{align*}
- \nabla_{\boldsymbol{\mu}}\mathsf{ELBO}(q)&= -\mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}\psi(\boldsymbol{\theta})\} \\
- \nabla_{\mathbf{L}}\mathsf{ELBO}(q)&= -\mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}\psi(\boldsymbol{\theta})\boldsymbol{Z}^\top\} + \mathbf{L}^{-\top}
-\end{align*} If we apply integration by parts (Stein's lemma, see
-Proposition~\ref{prp-stein-lemma}) using the fact that the integral is
-with respect to a standard Gaussian density \(\phi_p(\boldsymbol{z}),\)
-we can rewrite the second term as \begin{align*}
-  \nabla_{\mathbf{L}}\mathsf{ELBO}(q)&= -\mathsf{E}_{\boldsymbol{Z}}\left\{ \frac{\partial^2 \psi(\boldsymbol{\theta})}{\partial \boldsymbol{\theta} \partial \boldsymbol{\theta}^\top}\right\}\mathbf{L} + \mathbf{L}^{-\top}.
-\end{align*} At a critical point, both of these derivatives must be
-zero, whence \begin{align*}
- \mathsf{E}_{\boldsymbol{Z}}\{\nabla_{\boldsymbol{\theta}}\psi(\boldsymbol{\theta})\} &= \boldsymbol{0}_p. \\
- \mathsf{E}_{\boldsymbol{Z}}\left\{ \frac{\partial^2 \psi(\boldsymbol{\theta})}{\partial \boldsymbol{\theta} \partial \boldsymbol{\theta}^\top}\right\} &= \boldsymbol{\Sigma}^{-1}.
-\end{align*} Compared to the Laplace approximation, the variational
-Gaussian approximation returns a vector \(\boldsymbol{\mu}\) around
-which the expected value of the gradient is zero and similarly
-\(\boldsymbol{\Sigma}\) for which the expected value of the curvature
-(Hessian) is equal to the precision. The averaging step is what
-distinguishes the Laplace and variational approximations.
-
-\section{Expectation propagation}\label{expectation-propagation-1}
-
-Variational inference minimizes the reverse Kullback--Leibler divergence
-between some approximation \(q\) and the target
-\(p(\boldsymbol{\theta} \mid \boldsymbol{y});\) it thus places
-significant mass in areas of the \(\boldsymbol{\Theta}\) where
-\(p(\boldsymbol{\theta} \mid \boldsymbol{y})\) is small or near zero
-(due to the log term) unless the approximation vanishes there.
-Qualitatively, the approximation will be very different from minimizing
-the Kullback--Leibler divergence
-\(\mathsf{KL}\{p(\boldsymbol{\theta} \mid \boldsymbol{y}) \parallel q\}\)
-\begin{align*}
- \mathrm{argmin}_{\boldsymbol{\psi}}  \int_{\boldsymbol{\Theta}}\log \left(\frac{p(\boldsymbol{\theta} \mid \boldsymbol{y}) }{q(\boldsymbol{\theta}; \boldsymbol{\psi})}\right) p(\boldsymbol{\theta} \mid \boldsymbol{y}) \mathrm{d} \boldsymbol{\theta}.
-\end{align*} One can show that, if we approximate the posterior
-\(p(\boldsymbol{\theta} \mid \boldsymbol{y})\) by a Gaussian
-approximation \(q(; \boldsymbol{\psi})\), the parameters that minimize
-the Kullback--Leibler divergence are the posterior mean and posterior
-variance of the \(p(\boldsymbol{\theta} \mid \boldsymbol{y}).\) Solving
-this problem exactly typically won't be feasible, as this is the main
-reason to consider approximations in the first place.
-
-Expectation propagation is an approximation algorithm proposed by Minka
-(\citeproc{ref-Minka:2001}{2001}) that tries to tackle the problem of
-minimizing the Kullback--Leibler divergence with distributions from
-exponential family; we will restrict attention here to Gaussian
-approximating functions. Expectation propagation is more accurate, but
-generally slower than variational Bayes, although it is quite fast when
-implemented properly and it is parallelizable. EP builds on a
-decomposition of the posterior as a product of terms; typically, we have
-likelihood contributions \(L_i(\boldsymbol{\theta})\) (called
-``factors'' or ``sites'' in the EP lingo) for independent data, where
-\begin{align*}
- p(\boldsymbol{\theta} \mid \boldsymbol{y}) \propto p(\boldsymbol{\theta}) \prod_{i=1}^n L_i(\boldsymbol{\theta}) = \prod_{i=0}^n L_i(\boldsymbol{\theta})
-\end{align*} with the convention that \(L_0(\boldsymbol{\theta})\)
-equals the prior density. Such factorization is also feasible in
-graphical models (e.g., autoregressive processes, Markov fields), but
-needs not be unique. Note that it is not equivalent to the factorization
-of the posterior (mean-field approximation) for variational Bayes; every
-term in the EP approximation is a function of the whole vector
-\(\boldsymbol{\theta}.\)
-
-The expectation propagation considers a factor structure approximation,
-in which each \(q_i\) is Gaussian with precision \(\mathbf{Q}_i\) and
-linear shift \(\boldsymbol{r}_i\), \begin{align*}
- q(\boldsymbol{\theta}) &\propto \prod_{i=0}^n q_i(\boldsymbol{\theta})
- \\& \propto \prod_{i=0}^n \exp \left(-\frac{1}{2} \boldsymbol{\theta}^\top\mathbf{Q}_i\boldsymbol{\theta} + \boldsymbol{\theta}^\top\boldsymbol{r}_i\right)
- \\ &= \exp \left( - \frac{1}{2} \boldsymbol{\theta}^\top \sum_{i=0}^n\mathbf{Q}_i\boldsymbol{\theta} + \boldsymbol{\theta}^\top \sum_{i=0}^n\boldsymbol{r}_i\right)
-\end{align*} and so the global approximation is also Gaussian; the last
-line also holds for distributions in the exponential family, where
-\(-0.5\boldsymbol{\Sigma}^{-1}\) and
-\(\boldsymbol{\Sigma}^{-1}\boldsymbol{\mu} = \boldsymbol{r}\) are the
-canonical parameters of the Gaussian distribution.
-
-Expectation propagation works by starting with the joint approximation
-and removing one site to get the cavity
-\[q_{-j}(\boldsymbol{\theta}) = \prod_{\substack{i = 0\\i \neq j}}^n q_{i}(\boldsymbol{\theta});\]
-in practice, this is most easily done by subtracting the term from the
-approximation of the canonical parameters. We replace then the missing
-term by \(L_j(\boldsymbol{\theta})\) to construct the so-called hybrid
-density
-\(h_j(\boldsymbol{\theta}) = L_j(\boldsymbol{\theta})q_{-j}(\boldsymbol{\theta}).\)
-The resulting density is unnormalized, but closer to a sense to the
-target posterior than is \(q(\boldsymbol{\theta}).\) We can start from
-this and compute a Gaussian approximation to minimize the
-Kullback--Leibler distance with \(\mathsf{KL}(h_j \parallel q^*_j)\) by
-matching moments, where \begin{align*}
- c_j &= \int h_j(\boldsymbol{\theta}) \mathrm{d} \boldsymbol{\theta} \\
- \boldsymbol{\mu}_j &= c_{j}^{-1} \int \boldsymbol{\theta} h_j(\boldsymbol{\theta}) \mathrm{d} \boldsymbol{\theta}
- \\ \boldsymbol{\Sigma}_j &= c_j^{-1} \int (\boldsymbol{\theta} - \boldsymbol{\mu}_j)(\boldsymbol{\theta} - \boldsymbol{\mu}_j)^\top h_j(\boldsymbol{\theta}) \mathrm{d} \boldsymbol{\theta}
-\end{align*} The normalizing constant, mean and variance in the above
-are written in terms of \(p\)-dimensional integrals but could be easily
-obtained by Monte Carlo by drawing from the cavity prior. We then go
-back from moments to canonical parameters \(\mathbf{Q}_j\) and
-\(\boldsymbol{r}_j\) and update the global approximation \(q.\) These
-updates can be performed sequentially or in parallel, which can lead to
-massive gains in efficiency.
-
-The EP algorithm is particularly well suited to latent Gaussian models
-(\citeproc{ref-Cseke.Heskes:2011}{Cseke and Heskes 2011}) and
-generalized linear models with Gaussian priors for the coefficients.
-
-The EP algorithm iterates the steps until convergence:
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  Initialize the site-specific parameters
-\item
-  Loop over each observation of the likelihood factorization: 2.1 form
-  the cavity and the hybrid distribution 2.2 compute the moments of the
-  hybrid \(\boldsymbol{\mu}\) and \(\boldsymbol{\Sigma}\) 2.3 transform
-  back to canonical parameters \(\mathbf{Q}\) and \(\boldsymbol{r}\) 2.3
-  update the global approximation
-\item
-  Declare convergence when change in parameters is less than tolerance.
-\end{enumerate}
-
-We can monitor convergence of EP by looking at changes in the
-parameters: it is a fixed point algorithm. However, the EP does not have
-guarantees of convergence and may diverge; Dehaene and Barthelmé
-(\citeproc{ref-Dehaene.Barthelme:2018}{2018}) explain some heuristics
-for these by making analogies with Newton's method, which only converges
-in the neighbourhood of fixed points and can diverge. The idea is to
-update the global approximation with a damping term for the canonical
-parameters. It is also useful to perform updates using suitable
-numerical linear algebra routines, for example by competing the Cholesky
-root of the covariance and back-solving to get the precision.
-
-The expensive steps are related to the inversion of the moments to get
-the canonical parameters from the moments; the matrix inversion has
-complexity \(\mathrm{O}(np^3)\) for a single pass, but the algorithm
-typically converges quickly. The other bottleneck is calculation of the
-moments.
-
-\begin{example}[Logistic
-regression]\protect\hypertarget{exm-logistic-ep}{}\label{exm-logistic-ep}
-
-Consider a logistic regression model where we code successes \(Y=1\) and
-failures \(Y=-1;\) for a given row vector \(\mathbf{x}\) of length \(p\)
-and the vector \(\boldsymbol{\beta} \in \mathbb{R}^p\) of coefficients,
-the probability of success is \begin{align*}
-\Pr(Y=1 \mid \mathbf{x}, \boldsymbol{\beta}) = \left\{1+\exp(-\mathbf{x}\boldsymbol{\beta})\right\}^{-1} = \mathrm{expit}(\mathbf{x}\boldsymbol{\beta}).
-\end{align*} The term on the right is the logistic function. This
-reparametrization makes it easier to write the likelihood contribution
-of observation \(i\) as
-\[L_i(\boldsymbol{\beta}) = \mathrm{expit}(y_i \mathbf{x}_i\boldsymbol{\beta}).\]
-Since this is a generalized linear model, we will have the approximation
-of the factor will have parameters
-\((a\mathbf{x}_i^\top, b\mathbf{x}_i^\top\mathbf{x}_i)\), which only
-depend on two scalars. Indeed, if we have the approximation for
-\(\boldsymbol{\beta} \sim \mathsf{Gauss}_p(\boldsymbol{\mu}, \boldsymbol{\Sigma}),\)
-then the integrals for the normalizing constant, etc. depend only on the
-linear combination
-\(\mathbf{x}_i^\top\boldsymbol{\beta} \sim \mathsf{Gauss}(y_i \mathbf{x}_i^\top\boldsymbol{\mu}, y_i \mathbf{x}_i^\top\boldsymbol{\Sigma}\mathbf{x}_i).\)
-This means all integrals for the tilting problem are unidimensional and
-can be obtained by Gaussian quadrature or similar numerical integration
-schemes.
-
-\end{example}
-
-The dynamics of the expectation propagation given vectors of individual
-contributions \(\boldsymbol{a}^{(t)}\) and \(\boldsymbol{b}^{(t)}\) at
-iteration \(t\) and the canonical parameters \begin{align*}
-\boldsymbol{r}^{(t)} = \sum_{i=1}^n a_i^{(t)}\mathbf{x}_i^\top, \qquad \mathbf{Q}^{(t)} = \sum_{i=1}^n b_i^{(t)}\mathbf{x}_i^\top\mathbf{x}_i,
-\end{align*} initialized to \(t=0\), are as follows for step \(t\):
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  Compute the natural parameters of the cavity distribution
-  \(\boldsymbol{r}_{-i} = \boldsymbol{r} - a_i^{(t-1)}\mathbf{x}_i^\top\)
-  and
-  \(\mathbf{Q}_{-i} = \mathbf{Q} - b_i^{(t-1)}\mathbf{x}_i^\top\mathbf{x}_i.\)
-\item
-  Transform the canonical parameters to moments, with
-  \(\boldsymbol{\Sigma}_{-i} = \mathbf{Q}_{-i}^{-1}\) and
-  \(\boldsymbol{\mu}_{-i} = \mathbf{Q}_{-i}^{-1}\boldsymbol{r}_{-i}\).
-\item
-  Obtain the mean and variance of the conditional distribution with
-  variance
-  \(v_i = \mathbf{x}_i\boldsymbol{\Sigma}_{-i}\mathbf{x}_i^\top\) and
-  mean \(u_i=\mathbf{x}_i\boldsymbol{\mu}.\)
-\item
-  Define the marginal hybrid as \begin{align*}
-  h_i(z) \propto \mathrm{expit}(y_iz) \exp\left\{-\frac{(z-u)^2}{2v}\right\}.
-  \end{align*}
-\item
-  Compute the normalizing constant, the mean \(\mathsf{E}_{h_i}(Z)\) and
-  the variance \(\mathsf{Va}_{h_i}(Z)\) by numerical integration.
-\end{enumerate}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\CommentTok{\#\textquotesingle{} @param mu\_lc mean of the linear combination}
-\CommentTok{\#\textquotesingle{} @param sd\_lc std. dev of the linear combination}
-\NormalTok{ep\_update }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(y, mu\_lc, sd\_lc)\{}
-  \CommentTok{\# Calculate outside of the loop the cavity}
-\NormalTok{  fn }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x)\{ }\FunctionTok{dnorm}\NormalTok{(x, }\AttributeTok{mean =}\NormalTok{ mu\_lc, }\AttributeTok{sd =}\NormalTok{ sd\_lc)}\SpecialCharTok{*}\FunctionTok{plogis}\NormalTok{(y}\SpecialCharTok{*}\NormalTok{x)\}}
-  \CommentTok{\# Compute normalizing constant}
-\NormalTok{  cst }\OtherTok{\textless{}{-}} \FunctionTok{integrate}\NormalTok{(}\AttributeTok{f =}\NormalTok{ fn, }\AttributeTok{lower =} \SpecialCharTok{{-}}\ConstantTok{Inf}\NormalTok{, }\AttributeTok{upper =} \ConstantTok{Inf}\NormalTok{)}\SpecialCharTok{$}\NormalTok{value}
-\NormalTok{  mu }\OtherTok{\textless{}{-}} \FunctionTok{integrate}\NormalTok{(}\AttributeTok{f =} \ControlFlowTok{function}\NormalTok{(x)\{}\FunctionTok{fn}\NormalTok{(x)}\SpecialCharTok{*}\NormalTok{x\}, }\SpecialCharTok{{-}}\ConstantTok{Inf}\NormalTok{, }\ConstantTok{Inf}\NormalTok{)}\SpecialCharTok{$}\NormalTok{value}\SpecialCharTok{/}\NormalTok{cst}
-\NormalTok{  va }\OtherTok{\textless{}{-}} \FunctionTok{integrate}\NormalTok{(}\AttributeTok{f =} \ControlFlowTok{function}\NormalTok{(x)\{}\FunctionTok{fn}\NormalTok{(x)}\SpecialCharTok{*}\NormalTok{(x}\SpecialCharTok{{-}}\NormalTok{mu)}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{\}, }\SpecialCharTok{{-}}\ConstantTok{Inf}\NormalTok{, }\ConstantTok{Inf}\NormalTok{)}\SpecialCharTok{$}\NormalTok{value}\SpecialCharTok{/}\NormalTok{cst}
-\NormalTok{\}}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\setcounter{enumi}{5}
-\tightlist
-\item
-  Back-transform the parameters to get the parameters for
-  \(a_i^{(t)} = \mathsf{E}_{h_i}(Z)/\mathsf{Va}_{h_i}(Z) - u/v\) and
-  \(b_i^{(t)} = 1/\mathsf{Va}_{h_i}(Z).\)
-\item
-  Update the parameters
-  \(\boldsymbol{r} \gets \boldsymbol{r}_{-i} + a_i^{(t)}\mathbf{x}_i^\top\)
-  and
-  \(\mathbf{Q} \gets \mathbf{Q}_{-i} + b_i^{(t)}\mathbf{x}_i^\top\mathbf{x}_i.\)
-\end{enumerate}
-
-In generalized linear models, the linear predictor will always be
-one-dimensional, and more generally, in exponential families, we can get
-a similar dimension reduction. The updates to the parameters for more
-general exponential families are found in page 23 of Cseke and Heskes
-(\citeproc{ref-Cseke.Heskes:2011}{2011}).
 
 \bookmarksetup{startatroot}
 
@@ -9607,20 +9429,9 @@ of Extreme Rainfall Data.''} \emph{Journal of the Royal Statistical
 Society. Series C (Applied Statistics)} 45 (4): 463--78.
 \url{https://doi.org/10.2307/2986068}.
 
-\bibitem[\citeproctext]{ref-Cseke.Heskes:2011}
-Cseke, Botond, and Tom Heskes. 2011. {``Approximate Marginals in Latent
-{G}aussian Models.''} \emph{Journal of Machine Learning Research} 12
-(13): 417--54. \url{http://jmlr.org/papers/v12/cseke11a.html}.
-
 \bibitem[\citeproctext]{ref-Davison:2003}
 Davison, A. C. 2003. \emph{Statistical Models}. Cambridge University
 Press.
-
-\bibitem[\citeproctext]{ref-Dehaene.Barthelme:2018}
-Dehaene, Guillaume, and Simon Barthelmé. 2018. {``Expectation
-Propagation in the Large Data Limit.''} \emph{Journal of the Royal
-Statistical Society: Series B (Statistical Methodology)} 80 (1):
-199--217. \url{https://doi.org/10.1111/rssb.12241}.
 
 \bibitem[\citeproctext]{ref-Devroye:1986}
 Devroye, L. 1986. \emph{Non-Uniform Random Variate Generation}.
@@ -9864,11 +9675,6 @@ Augusta H. Teller, and Edward Teller. 1953. {``Equation of State
 Calculations by Fast Computing Machines.''} \emph{The Journal of
 Chemical Physics} 21 (6): 1087--92.
 \url{https://doi.org/10.1063/1.1699114}.
-
-\bibitem[\citeproctext]{ref-Minka:2001}
-Minka, Thomas P. 2001. {``A Family of Algorithms for Approximate
-{B}ayesian Inference.''} PhD thesis, Massachusetts Institute of
-Technology. \url{http://hdl.handle.net/1721.1/86583}.
 
 \bibitem[\citeproctext]{ref-Mitchell.Beauchamp:1988}
 Mitchell, T. J., and J. J. Beauchamp. 1988. {``Bayesian Variable

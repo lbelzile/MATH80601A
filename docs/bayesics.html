@@ -266,14 +266,8 @@ window.Quarto = {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./expectationpropagation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Expectation propagation</span></span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./references.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">References</span></span></a>
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">References</span></span></a>
   </div>
 </li>
     </ul>
@@ -530,7 +524,7 @@ Table&nbsp;2.1: Aggregated data from Duke and Amir (2023), experiment 1. Number 
 </div>
 </div>
 <p>We consider the number of purchased out of the total, treating records as independent Bernoulli observations with a flat (uniform prior).</p>
-<p><strong>Bayes factor</strong>: consider a simple model comparison where the null hypothesis is that the selling format has no impact on the decision to buy or not (no treatment effect). We write <span class="math inline">\(y=\sum_{i=1}^n y_i\)</span> and <span class="math inline">\(y_1 = \sum_{i=1}^n x_iy_i,\)</span> <span class="math inline">\(n_1 = \sum_{i=1}^n x_i\)</span> and <span class="math inline">\(y_0+y_1=y\)</span>, <span class="math inline">\(n_0+n_1=n.\)</span> The subscript indicates the groups <span class="math inline">\(0\)</span> (quantity-integrated) and <span class="math inline">\(1\)</span> (quantity-sequential)$.</p>
+<p><strong>Bayes factor</strong>: consider a simple model comparison where the null hypothesis is that the selling format has no impact on the decision to buy or not (no treatment effect). We write <span class="math inline">\(y=\sum_{i=1}^n y_i\)</span> and <span class="math inline">\(y_1 = \sum_{i=1}^n x_iy_i,\)</span> <span class="math inline">\(n_1 = \sum_{i=1}^n x_i\)</span> and <span class="math inline">\(y_0+y_1=y\)</span>, <span class="math inline">\(n_0+n_1=n.\)</span> The subscript indicates the groups <span class="math inline">\(0\)</span> (quantity-integrated) and <span class="math inline">\(1\)</span> (quantity-sequential).</p>
 <p>With a uniform prior, the unnormalized posterior for the null model is <span class="math display">\[\mathcal{L}_0(\theta) = \theta^y(1-\theta)^{n-y}\]</span> and that of the alternative model is <span class="math display">\[\mathcal{L}_0(\theta_0, \theta_1) = \theta_0^{y_0}(1-\theta_0)^{n_0-y_0}\theta_1^{y_1}(1-\theta_1)^{n_1-y_1},\]</span> the marginal likelihood is <span class="math inline">\(\mathrm{beta}(y+1, n-y+1)\)</span> (cf. <a href="#exm-bayesfactor" class="quarto-xref">Example&nbsp;<span>2.2</span></a>) and the Bayes factor is <span class="math inline">\(0.093\)</span>, indicating strong preference for the alternative model, which suggests that there are differences due to present evidence sequentially as opposed to all at once.</p>
 <p><strong>Posterior summary</strong>: with a beta-binomial model, the posterior for the probability of buying is <span class="math inline">\(\mathsf{beta}(47, 153)\)</span> for quantity-integrated and <span class="math inline">\(\mathsf{beta}(24, 177)\)</span> for quantity-sequential. We can compute the posterior of the odds ratio, <span class="math display">\[O = \frac{\Pr(Y=1 \mid \texttt{integrated})}{\Pr(Y=0 \mid \texttt{integrated})}\frac{\Pr(Y=0 \mid \texttt{sequential})}{\Pr(Y=1 \mid \texttt{sequential})},\]</span> by simulating independent draws from the posteriors of each condition and computing the odds ratio.</p>
 <div class="cell">

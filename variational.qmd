@@ -703,7 +703,7 @@ where $\mathbf{Q}$ is the precision matrix and $\boldsymbol{r}=\mathbf{Q}\boldsy
 
 Let $p(\boldsymbol{\theta} \mid \boldsymbol{y})=\exp\{-h(\boldsymbol{\theta})\}$ denote the posterior density. Since logarithm is a monotonic transform, we can equivalent minimize $h(\boldsymbol{\theta})$ to find the posterior mode.
 Denote the gradient and the Hessian by, respectively
-\bgein{align*}
+\begin{align*}
 \nabla_{\boldsymbol{\theta}} h(\boldsymbol{\theta}) &= \partial h/\partial \boldsymbol{\theta}\\
 \mathbf{H}(\boldsymbol{\theta}) &= \partial^2 h/(\partial \boldsymbol{\theta}\partial \boldsymbol{\theta}^\top).
 \end{align*}
