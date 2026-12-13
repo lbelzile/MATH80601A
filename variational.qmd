@@ -303,9 +303,9 @@ Y_i &\sim \mathsf{Gauss}(\mu, \tau^{-1}), \qquad i =1, \ldots, n;\\
 \mu &\sim \mathsf{Gauss}\{\mu_0, (\tau\tau_0)^{-1}\} \\
 \tau &\sim \mathsf{gamma}(a_0, b_0).
 \end{align*}
-This is an example where the marginal posteriors are available in closed-form, 
+This is an example where the marginal posteriors are available in closed-form [@exm-conjugatepriors-normal-precisionmean], 
 \begin{align*}
-\tau \mid \boldsymbol{y} &\sim \mathsf{gamma}\left\{ a_0 + \frac{n-1}{2}, b_0 + \frac{\sum_{i=1}^n y_i^2 + (n+\tau_0)^{-1}(n\overline{y}+\tau_0)^2}{2}\right\} 
+\tau \mid \boldsymbol{y} &\sim \mathsf{gamma}\left\{ a_0 + \frac{n}{2}, b_0 + \frac{\sum_{i=1}^n y_i^2 + \tau_0\mu_0^2- (n+\tau_0)^{-1}(n\overline{y}+\tau_0\mu_0)^2}{2}\right\} 
 \\ \mu \mid \boldsymbol{y} &\sim \mathsf{Student}\left\{ \frac{n\overline{y}+\tau_0\mu_0}{n+\tau_0}, \frac{2b_0 +(n-1)s^2 + \tau_0n(\overline{y}-\mu_0)^2/(\tau_0+n)}{(n+2a_0)(\tau_0+n)}, 2a_0+n\right\}
 \end{align*}
 so we can compare our approximation with the truth. We assume a factorization of the variational approximation $g_\mu(\mu)g_\tau(\tau);$ the factor for $g_\mu$ is proportional to
@@ -389,9 +389,9 @@ gt <- function(x,y, pars){
 pars_f <- list(
   mu_mean = (sum(y) + tau0*mu0)/(n+tau0),
   mu_var = 1/(n+tau0),
-  tau_rate = b0 + 0.5*(sum(y^2)+tau0*mu0^2 - (sum(y) + tau0*mu0)^2/(n+tau0)),
-  tau_shape = 0.5*(n-1) + a0)
-ft <- function(x,y, pars){
+  tau_rate = b0 + 0.5 * (sum(y^2) + tau0*mu0^2 - (sum(y) + tau0*mu0)^2/(n+tau0)),
+  tau_shape = 0.5*n + a0)
+ft <- function(x, y, pars){
   dnorm(x, mean = pars$mu_mean, sd = sqrt(pars$mu_var)/sqrt(y)) * 
     dgamma(y, rate = pars$tau_rate, shape = pars$tau_shape)
 }
@@ -458,7 +458,11 @@ g3 <- ggplot() +
       sd = sqrt(CAVI_approx$mu_var)),
     xlim = range(mu_s),
     linetype = "dashed")  +
-    scale_y_continuous(limits = c(0, NA), expand = expansion()) +
+  scale_x_continuous(labels = scales::label_number (drop0trailing=TRUE)) +
+    scale_y_continuous(
+      limits = c(0, NA), 
+      labels =  scales::label_number (drop0trailing=TRUE), 
+      expand = expansion()) +
   labs(x = expression(mu), 
        y = "density") +
   theme_classic()
@@ -475,7 +479,11 @@ g4 <- ggplot() +
       shape = CAVI_approx$tau_shape),
     xlim = range(tau_s),
     linetype = "dashed")  +
-    scale_y_continuous(limits = c(0, NA), expand = expansion()) +
+    scale_y_continuous(
+      limits = c(0, NA), 
+      labels =  scales::label_number (drop0trailing=TRUE),
+      expand = expansion()) +
+  scale_x_continuous(labels =  scales::label_number (drop0trailing=TRUE)) +
   labs(x = expression(tau), 
        y = "density") +
   theme_classic()
@@ -896,3 +904,116 @@ s^2_{k,t} &= \alpha g_{k,t}^2 + (1-\alpha)s^2_{k,t-1} =
 with $s^2_{k,1}=g_{k,1}^2$ where the delay $\tau>0$ is some positive constant (typically 1) to prevent division by zero and $\eta>0$ controls the step size (smaller values may be required to avoid divergence) and $0<\alpha<1$ controls the mixture. This parameter-specific scaling helps with updates of parameters on very different scales. For matrix parameters, updates from vectorization of the matrix entries and application of the diagonal sequence to each element separately.
 
 The ADVI algorithm is implemented in @Stan:2017; see [the manual](https://mc-stan.org/docs/reference-manual/variational.html) for more details.
+
+
+<!--
+
+## Expectation propagation
+
+Variational inference minimizes the reverse Kullback--Leibler divergence between some approximation $q$ and the target $p(\boldsymbol{\theta} \mid \boldsymbol{y});$ it thus places significant mass in areas of the $\boldsymbol{\Theta}$ where $p(\boldsymbol{\theta} \mid \boldsymbol{y})$ is small or near zero (due to the log term) unless the approximation vanishes there. Qualitatively, the approximation will be very different from minimizing the Kullback--Leibler divergence  $\mathsf{KL}\{p(\boldsymbol{\theta} \mid \boldsymbol{y}) \parallel q\}$
+\begin{align*}
+ \mathrm{argmin}_{\boldsymbol{\psi}}  \int_{\boldsymbol{\Theta}}\log \left(\frac{p(\boldsymbol{\theta} \mid \boldsymbol{y}) }{q(\boldsymbol{\theta}; \boldsymbol{\psi})}\right) p(\boldsymbol{\theta} \mid \boldsymbol{y}) \mathrm{d} \boldsymbol{\theta}.
+\end{align*}
+One can show that, if we approximate the posterior $p(\boldsymbol{\theta} \mid \boldsymbol{y})$ by a Gaussian approximation $q(; \boldsymbol{\psi})$, the parameters that minimize the Kullback--Leibler divergence are the posterior mean and posterior variance of the $p(\boldsymbol{\theta} \mid \boldsymbol{y}).$ Solving this problem exactly typically won't be feasible, as this is the main reason to consider approximations in the first place.
+
+Expectation propagation is an approximation algorithm proposed by @Minka:2001 that tries to tackle the problem of minimizing the Kullback--Leibler divergence with distributions from exponential family; we will restrict attention here to Gaussian approximating functions. Expectation propagation is more accurate, but generally slower than variational Bayes, although it is quite fast when implemented properly and it is parallelizable. EP builds on a decomposition of the posterior as a product of terms; typically, we have likelihood contributions $L_i(\boldsymbol{\theta})$  (called "factors" or "sites" in the EP lingo) for independent data, where
+\begin{align*}
+ p(\boldsymbol{\theta} \mid \boldsymbol{y}) \propto p(\boldsymbol{\theta}) \prod_{i=1}^n L_i(\boldsymbol{\theta}) = \prod_{i=0}^n L_i(\boldsymbol{\theta})
+\end{align*}
+with  the convention that $L_0(\boldsymbol{\theta})$ equals the prior density. Such factorization is also feasible in graphical models (e.g., autoregressive processes, Markov fields), but needs not be unique. Note that it is not equivalent to the factorization of the posterior (mean-field approximation) for variational Bayes; every term in the EP approximation is a function of the whole vector $\boldsymbol{\theta}.$
+
+The expectation propagation considers a factor structure approximation, in which each $q_i$ is Gaussian with precision $\mathbf{Q}_i$ and linear shift $\boldsymbol{r}_i$,
+\begin{align*}
+ q(\boldsymbol{\theta}) &\propto \prod_{i=0}^n q_i(\boldsymbol{\theta})
+ \\& \propto \prod_{i=0}^n \exp \left(-\frac{1}{2} \boldsymbol{\theta}^\top\mathbf{Q}_i\boldsymbol{\theta} + \boldsymbol{\theta}^\top\boldsymbol{r}_i\right)
+ \\ &= \exp \left( - \frac{1}{2} \boldsymbol{\theta}^\top \sum_{i=0}^n\mathbf{Q}_i\boldsymbol{\theta} + \boldsymbol{\theta}^\top \sum_{i=0}^n\boldsymbol{r}_i\right)
+\end{align*}
+and so the global approximation is also Gaussian; the last line also holds for distributions in the exponential family, where $-0.5\boldsymbol{\Sigma}^{-1}$ and $\boldsymbol{\Sigma}^{-1}\boldsymbol{\mu} = \boldsymbol{r}$ are the canonical parameters of the Gaussian distribution.
+
+Expectation propagation works by starting with the joint approximation and removing one site to get the cavity $$q_{-j}(\boldsymbol{\theta}) = \prod_{\substack{i = 0\\i \neq j}}^n q_{i}(\boldsymbol{\theta});$$
+in practice, this is most easily done by subtracting the term from the approximation of the canonical parameters. We replace then the missing term by $L_j(\boldsymbol{\theta})$ to construct the so-called hybrid density $h_j(\boldsymbol{\theta}) = L_j(\boldsymbol{\theta})q_{-j}(\boldsymbol{\theta}).$ The resulting density is unnormalized, but closer to a sense to the target posterior than is $q(\boldsymbol{\theta}).$ We can start from this and compute a Gaussian approximation to minimize the Kullback--Leibler distance with $\mathsf{KL}(h_j \parallel q^*_j)$ by matching moments, where
+\begin{align*}
+ c_j &= \int h_j(\boldsymbol{\theta}) \mathrm{d} \boldsymbol{\theta} \\
+ \boldsymbol{\mu}_j &= c_{j}^{-1} \int \boldsymbol{\theta} h_j(\boldsymbol{\theta}) \mathrm{d} \boldsymbol{\theta}
+ \\ \boldsymbol{\Sigma}_j &= c_j^{-1} \int (\boldsymbol{\theta} - \boldsymbol{\mu}_j)(\boldsymbol{\theta} - \boldsymbol{\mu}_j)^\top h_j(\boldsymbol{\theta}) \mathrm{d} \boldsymbol{\theta}
+\end{align*}
+The normalizing constant, mean and variance in the above are written in terms of $p$-dimensional integrals but could be easily obtained by Monte Carlo by drawing from the cavity prior. We then go back from moments to canonical parameters $\mathbf{Q}_j$ and $\boldsymbol{r}_j$ and update the global approximation $q.$ These updates can be performed sequentially or in parallel, which can lead to massive gains in efficiency.
+
+The EP algorithm is particularly well suited to latent Gaussian models [@Cseke.Heskes:2011] and generalized linear models with Gaussian priors for the coefficients.
+
+
+The EP algorithm iterates the steps until convergence:
+
+1. Initialize the site-specific parameters
+2. Loop over each observation of the likelihood factorization:
+    2.1 form the cavity and the hybrid distribution
+    2.2 compute the moments of the hybrid $\boldsymbol{\mu}$ and $\boldsymbol{\Sigma}$
+    2.3 transform back to canonical parameters $\mathbf{Q}$ and $\boldsymbol{r}$
+    2.3 update the global approximation
+3. Declare convergence when change in parameters is less than tolerance.
+
+
+We can monitor convergence of EP by looking at changes in the parameters: it is a fixed point algorithm. However, the EP does not have guarantees of convergence and may diverge; @Dehaene.Barthelme:2018 explain some heuristics for these by making analogies with Newton's method, which only converges in the neighbourhood of fixed points and can diverge. The idea is to update the global approximation with a damping term for the canonical parameters. It is also useful to perform updates using suitable numerical linear algebra routines, for example by competing the Cholesky root of the covariance and back-solving to get the precision.
+
+The expensive steps are related to the inversion of the moments to get the canonical parameters from the moments; the matrix inversion has complexity $\mathrm{O}(np^3)$ for a single pass, but the algorithm typically converges quickly. The other bottleneck is calculation of the moments.
+
+
+:::{#exm-logistic-ep}
+
+## Logistic regression
+
+Consider a logistic regression model where we code successes $Y=1$ and failures $Y=-1;$ for a given row vector $\mathbf{x}$ of length $p$ and the vector $\boldsymbol{\beta} \in \mathbb{R}^p$ of coefficients, the probability of success is
+\begin{align*}
+\Pr(Y=1 \mid \mathbf{x}, \boldsymbol{\beta}) = \left\{1+\exp(-\mathbf{x}\boldsymbol{\beta})\right\}^{-1} = \mathrm{expit}(\mathbf{x}\boldsymbol{\beta}).
+\end{align*}
+The term on the right is the logistic function. This reparametrization makes it easier to write the likelihood contribution of observation $i$ as $$L_i(\boldsymbol{\beta}) = \mathrm{expit}(y_i \mathbf{x}_i\boldsymbol{\beta}).$$ Since this is a generalized linear model, we will have the approximation of the factor will have parameters $(a\mathbf{x}_i^\top, b\mathbf{x}_i^\top\mathbf{x}_i)$, which only depend on two scalars. Indeed, if we have the approximation for $\boldsymbol{\beta} \sim \mathsf{Gauss}_p(\boldsymbol{\mu}, \boldsymbol{\Sigma}),$ then the integrals for the normalizing constant, etc. depend only on the linear combination $\mathbf{x}_i^\top\boldsymbol{\beta} \sim \mathsf{Gauss}(y_i \mathbf{x}_i^\top\boldsymbol{\mu}, y_i \mathbf{x}_i^\top\boldsymbol{\Sigma}\mathbf{x}_i).$ This means all integrals for the tilting problem are unidimensional and can be obtained by Gaussian quadrature or similar numerical integration schemes.
+
+:::
+
+The dynamics of the expectation propagation given vectors of individual contributions $\boldsymbol{a}^{(t)}$ and $\boldsymbol{b}^{(t)}$ at iteration $t$ and the canonical parameters
+\begin{align*}
+\boldsymbol{r}^{(t)} = \sum_{i=1}^n a_i^{(t)}\mathbf{x}_i^\top, \qquad \mathbf{Q}^{(t)} = \sum_{i=1}^n b_i^{(t)}\mathbf{x}_i^\top\mathbf{x}_i,
+\end{align*} initialized to $t=0$, are as follows for step $t$:
+
+
+
+1. Compute the natural parameters of the cavity distribution $\boldsymbol{r}_{-i} = \boldsymbol{r} - a_i^{(t-1)}\mathbf{x}_i^\top$ and $\mathbf{Q}_{-i} = \mathbf{Q} - b_i^{(t-1)}\mathbf{x}_i^\top\mathbf{x}_i.$
+2. Transform the canonical parameters to moments, with $\boldsymbol{\Sigma}_{-i} = \mathbf{Q}_{-i}^{-1}$ and $\boldsymbol{\mu}_{-i} = \mathbf{Q}_{-i}^{-1}\boldsymbol{r}_{-i}$.
+3. Obtain the mean and variance of the conditional distribution with variance $v_i = \mathbf{x}_i\boldsymbol{\Sigma}_{-i}\mathbf{x}_i^\top$ and mean $u_i=\mathbf{x}_i\boldsymbol{\mu}.$
+4. Define the marginal hybrid as
+\begin{align*}
+h_i(z) \propto \mathrm{expit}(y_iz) \exp\left\{-\frac{(z-u)^2}{2v}\right\}.
+\end{align*}
+5. Compute the normalizing constant, the mean $\mathsf{E}_{h_i}(Z)$ and the variance $\mathsf{Va}_{h_i}(Z)$ by numerical integration.
+```{r}
+#| eval: false
+#| echo: true
+#' @param mu_lc mean of the linear combination
+#' @param sd_lc std. dev of the linear combination
+ep_update <- function(y, mu_lc, sd_lc){
+  # Calculate outside of the loop the cavity
+  fn <- function(x){ dnorm(x, mean = mu_lc, sd = sd_lc)*plogis(y*x)}
+  # Compute normalizing constant
+  cst <- integrate(f = fn, lower = -Inf, upper = Inf)$value
+  mu <- integrate(f = function(x){fn(x)*x}, -Inf, Inf)$value/cst
+  va <- integrate(f = function(x){fn(x)*(x-mu)^2}, -Inf, Inf)$value/cst
+}
+```
+6. Back-transform the parameters to get the parameters for $a_i^{(t)} = \mathsf{E}_{h_i}(Z)/\mathsf{Va}_{h_i}(Z) - u/v$ and $b_i^{(t)} = 1/\mathsf{Va}_{h_i}(Z).$
+7. Update the parameters $\boldsymbol{r} \gets \boldsymbol{r}_{-i} + a_i^{(t)}\mathbf{x}_i^\top$ and $\mathbf{Q} \gets \mathbf{Q}_{-i} + b_i^{(t)}\mathbf{x}_i^\top\mathbf{x}_i.$
+
+
+
+
+In generalized linear models, the linear predictor will always be one-dimensional, and more generally, in exponential families, we can get a similar dimension reduction. The updates to the parameters for more general exponential families are found in page 23 of @Cseke.Heskes:2011.
+
+-->
+
+<!--
+Given the mean and variance of the cavity, denoted $\boldsymbol{\mu}_{-j}$ and $\boldsymbol{\Sigma}_{-j},$ and with $s_j = \mathbf{x}_j\boldsymbol{\Sigma}_{-j}\mathbf{x}_j^\top$, the updated mean and variance are
+\begin{align*}
+\boldsymbol{\mu}_j^* &= \boldsymbol{\mu}_{-j} s_j^{-1}\boldsymbol{\Sigma}_{-j}\mathbf{x}^\top \{\mathbf{E}(Z_j) -\mathbf{x}_j\boldsymbol{\mu}_{-j}\} \\
+\boldsymbol{\Sigma}_{j} &=\boldsymbol{\Sigma}_{-j} + s_j^{-2}\boldsymbol{\Sigma}_{-j}\mathbf{x}^\top_j\left\{\mathsf{Var}(Z_j) - s_j\right\}\mathbf{x}_j\boldsymbol{\Sigma}_{-j}
+\end{align*}
+where $Z_j$ has distribution proportional to $L_j(z) \times \phi(z; \mathbf{x}_j\boldsymbol{\mu}_j, \mathbf{x}_j\boldsymbol{\Sigma}_{-j}\mathbf{x}_j^\top),$ where $\phi(\cdot; \mu, \sigma^2)$ denotes the density of a Gaussian random variable.
+-->
